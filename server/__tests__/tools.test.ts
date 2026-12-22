@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
+  ANTSEED_MODES,
   executeWorkspaceTool,
   parseToolArgumentsStrict,
   resolveWorkspacePathStrict,
@@ -184,5 +185,15 @@ describe("workspace tools security & edge cases", () => {
     // Treated as literal search, matching the literal line only
     expect(redosRes.outputText).toContain("redos.txt:2:");
     expect(redosRes.outputText).not.toContain("redos.txt:1:");
+  });
+
+  it("defines explicit permissionTier on every ANTSEED_MODES entry", () => {
+    expect(ANTSEED_MODES.map((m) => [m.id, m.permissionTier])).toEqual([
+      ["ask", "safe"],
+      ["plan", "planning"],
+      ["accept-edits", "moderate"],
+      ["full-access", "dangerous"],
+      ["chat", "safe"],
+    ]);
   });
 });

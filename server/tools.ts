@@ -16,6 +16,7 @@ export const ANTSEED_MODES: readonly ProviderMode[] = [
     description: "Read files freely; ask permission before editing files or running commands",
     icon: "Shield",
     colorTier: "safe",
+    permissionTier: "safe",
   },
   {
     id: "plan",
@@ -23,6 +24,7 @@ export const ANTSEED_MODES: readonly ProviderMode[] = [
     description: "Analyze the codebase with read-only tools without making edits or running commands",
     icon: "ShieldEllipsis",
     colorTier: "planning",
+    permissionTier: "planning",
   },
   {
     id: "accept-edits",
@@ -30,6 +32,7 @@ export const ANTSEED_MODES: readonly ProviderMode[] = [
     description: "Automatically approve file edits and writes; ask before running shell commands",
     icon: "ShieldPlus",
     colorTier: "moderate",
+    permissionTier: "moderate",
   },
   {
     id: "full-access",
@@ -37,6 +40,7 @@ export const ANTSEED_MODES: readonly ProviderMode[] = [
     description: "Edit files and run shell commands automatically without prompting",
     icon: "ShieldOff",
     colorTier: "dangerous",
+    permissionTier: "dangerous",
     isUnattended: true,
   },
   {
@@ -45,6 +49,7 @@ export const ANTSEED_MODES: readonly ProviderMode[] = [
     description: "Pure conversational chat without workspace tools",
     icon: "MessageSquare",
     colorTier: "safe",
+    permissionTier: "safe",
   },
 ];
 

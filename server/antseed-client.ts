@@ -356,14 +356,20 @@ export async function probeGatewayKeyInfo(
     if (!payload || typeof payload !== "object") {
       return { isGateway: true, authStatus: "valid" };
     }
-    const keyObj =
-      payload.key && typeof payload.key === "object"
-        ? (payload.key as Record<string, unknown>)
+    const rootObj =
+      payload.data && typeof payload.data === "object" && !Array.isArray(payload.data)
+        ? (payload.data as Record<string, unknown>)
         : payload;
+    const keyObj =
+      rootObj.key && typeof rootObj.key === "object" && !Array.isArray(rootObj.key)
+        ? (rootObj.key as Record<string, unknown>)
+        : rootObj;
     const wsObj =
-      payload.workspace && typeof payload.workspace === "object"
-        ? (payload.workspace as Record<string, unknown>)
-        : undefined;
+      rootObj.workspace && typeof rootObj.workspace === "object" && !Array.isArray(rootObj.workspace)
+        ? (rootObj.workspace as Record<string, unknown>)
+        : payload.workspace && typeof payload.workspace === "object" && !Array.isArray(payload.workspace)
+          ? (payload.workspace as Record<string, unknown>)
+          : undefined;
     const keyLabel =
       typeof keyObj.label === "string" && keyObj.label.trim()
         ? keyObj.label.trim()
@@ -373,9 +379,11 @@ export async function probeGatewayKeyInfo(
     const workspaceName =
       typeof wsObj?.name === "string" && wsObj.name.trim()
         ? wsObj.name.trim()
-        : typeof payload.workspaceName === "string" && payload.workspaceName.trim()
-          ? payload.workspaceName.trim()
-          : undefined;
+        : typeof rootObj.workspaceName === "string" && rootObj.workspaceName.trim()
+          ? rootObj.workspaceName.trim()
+          : typeof payload.workspaceName === "string" && payload.workspaceName.trim()
+            ? payload.workspaceName.trim()
+            : undefined;
     return { isGateway: true, authStatus: "valid", keyLabel, workspaceName };
   } catch {
     return { isGateway: false, authStatus: "unknown" };

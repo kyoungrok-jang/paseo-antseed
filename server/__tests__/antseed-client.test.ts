@@ -13,7 +13,7 @@ import {
 describe("antseed-client", () => {
   let server: http.Server;
   let baseUrl: string;
-  let mode: "ok" | "auth-401" | "empty-text-fallback" | "encrypted-stream" | "http-400" = "ok";
+  let mode: "ok" | "key-data-envelope" | "auth-401" | "empty-text-fallback" | "encrypted-stream" | "http-400" = "ok";
 
   beforeEach(async () => {
     mode = "ok";
@@ -26,6 +26,19 @@ describe("antseed-client", () => {
         if (mode === "auth-401") {
           res.writeHead(401, { "content-type": "application/json" });
           res.end(JSON.stringify({ error: { message: "Invalid Gateway API key" } }));
+          return;
+        }
+        if (mode === "key-data-envelope") {
+          res.writeHead(200, { "content-type": "application/json" });
+          res.end(
+            JSON.stringify({
+              data: {
+                id: "key_1234",
+                label: "Paseo",
+                workspace: { name: "NUC" },
+              },
+            }),
+          );
           return;
         }
         res.writeHead(200, { "content-type": "application/json" });
@@ -172,6 +185,26 @@ describe("antseed-client", () => {
     const info = await probeGatewayKeyInfo({ baseUrl, apiKey: "bad-key" });
     expect(info.authStatus).toBe("invalid");
     expect(info.authError).toContain("401");
+  });
+
+  it("extracts keyLabel and workspaceName from both { data } envelope and top-level /v1/key payloads", async () => {
+    mode = "ok";
+    const legacy = await probeGatewayKeyInfo({ baseUrl, apiKey: "good-key" });
+    expect(legacy).toEqual({
+      isGateway: true,
+      authStatus: "valid",
+      keyLabel: "my-key",
+      workspaceName: "Prod",
+    });
+
+    mode = "key-data-envelope";
+    const wrapped = await probeGatewayKeyInfo({ baseUrl, apiKey: "good-key" });
+    expect(wrapped).toEqual({
+      isGateway: true,
+      authStatus: "valid",
+      keyLabel: "Paseo",
+      workspaceName: "NUC",
+    });
   });
 
   it("falls back to /v1/models when /v1/models?type=text returns an empty array", async () => {
